@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>THE RAKSHAKS – RRU Security & QRT</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;800&family=Exo+2:wght@300;400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --olive: #4a5c2a;
+    --olive-light: #6b7f3e;
+    --olive-dark: #2e3a18;
+    --khaki: #8a7d55;
+    --khaki-light: #b0a070;
+    --gold: #c9a84c;
+    --gold-bright: #f0c040;
+    --bg-deep: #0d0f0a;
+    --bg-dark: #131710;
+    --bg-mid: #1a1f12;
+    --bg-panel: #1e2416;
+    --bg-card: #222a18;
+    --text-primary: #e8e4d0;
+    --text-secondary: #a09870;
+    --text-muted: #5a5840;
+    --red-alert: #c0392b;
+    --red-bright: #e74c3c;
+    --green-ok: #27ae60;
+    --border: rgba(201,168,76,0.18);
+    --border-bright: rgba(201,168,76,0.45);
+    --scan-line: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Exo 2', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCANLINE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: var(--scan-line);
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── GRID BG TEXTURE ─── */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(74,92,42,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,92,42,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── PAGE SYSTEM ─── */
+  .page { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ─── FONTS ─── */
+  .font-rajdhani { font-family: 'Rajdhani', sans-serif; }
+  .font-mono { font-family: 'Share Tech Mono', monospace; }
+  .font-barlow { font-family: 'Barlow Condensed', sans-serif; }
+
+  /* ─── UTILITY ─── */
+  .gold { color: var(--gold); }
+  .gold-bright { color: var(--gold-bright); }
+  .red { color: var(--red-bright); }
+  .green { color: var(--green-ok); }
+  .muted { color: var(--text-muted); }
+  .secondary { color: var(--text-secondary); }
+
+  /* ─────────────────────────────────────────────
+     LOGIN PAGE
+  ───────────────────────────────────────────── */
+  #page-login {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, #1e2a10 0%, var(--bg-deep) 70%);
+    padding: 2rem;
+  }
+
+  .login-wrapper {
+    width: 100%;
+    max-width: 440px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .login-logo-area {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  .logo-dual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 1rem;
+  }
+
+  /* RRU Logo SVG placeholder */
+  .rru-logo-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1a2a10, #2e4018);
+    border: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(201,168,76,0.3);
+  }
+
+  .app-logo-wrap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1a1a0a, #3a2a10);
+    border: 2px solid var(--gold-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(240,192,64,0.3);
+    position: relative;
+  }
+
+  .login-divider-logo {
+    width: 2px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  }
+
+  .login-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    color: var(--gold-bright);
+    text-shadow: 0 0 30px rgba(240,192,64,0.4);
+    line-height: 1;
+  }
+
+  .login-subtitle {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    color: var(--text-secondary);
+    margin-top: 0.4rem;
+    text-transform: uppercase;
+  }
+
+  .login-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .corner-mark {
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: var(--gold);
+    border-style: solid;
+    opacity: 0.6;
+  }
+  .corner-mark.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .corner-mark.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+  .corner-mark.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+  .corner-mark.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+  .login-section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .login-section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .field-group { margin-bottom: 1.2rem; }
+  .field-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    display: block;
+    text-transform: uppercase;
+  }
+  .field-input {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.75rem 1rem;
+    color: var(--text-primary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .field-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(201,168,76,0.15), inset 0 0 10px rgba(201,168,76,0.05);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    color: var(--gold-bright);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 0.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--olive-light) 0%, var(--olive) 100%);
+    box-shadow: 0 0 20px rgba(201,168,76,0.3);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: translateY(0); }
+
+  .login-footer-note {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ─────────────────────────────────────────────
+     MAIN LAYOUT (post-login)
+  ───────────────────────────────────────────── */
+  #page-main { flex-direction: row; }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--bg-dark);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand {
+    padding: 1.2rem 1rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar-app-logo {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #1a1a0a, #3a2a10);
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand-text { line-height: 1.1; }
+  .sidebar-brand-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.12em;
+    color: var(--gold-bright);
+  }
+  .sidebar-brand-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+  }
+
+  .sidebar-user {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .user-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: var(--olive-dark);
+    border: 1.5px solid var(--olive-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 1rem;
+  }
+  .user-info { flex: 1; min-width: 0; }
+  .user-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--green-ok);
+    letter-spacing: 0.1em;
+  }
+
+  .nav-section-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    padding: 1rem 1rem 0.4rem;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: rgba(201,168,76,0.06); color: var(--text-primary); }
+  .nav-item.active {
+    background: rgba(201,168,76,0.1);
+    color: var(--gold-bright);
+    border-left-color: var(--gold);
+  }
+
+  .nav-icon {
+    width: 18px; height: 18px;
+    opacity: 0.7;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .alert-badge {
+    background: var(--red-alert);
+    color: #fff;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 1px 5px;
+    border-radius: 10px;
+    margin-left: auto;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-logout {
+    width: 100%;
+    padding: 0.5rem;
+    background: transparent;
+    border: 1px solid rgba(192,57,43,0.4);
+    border-radius: 2px;
+    color: var(--red-bright);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn-logout:hover { background: rgba(192,57,43,0.15); }
+
+  /* MAIN CONTENT */
+  .main-content {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--bg-dark);
+    border-bottom: 1px solid var(--border);
+    padding: 0.8rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .topbar-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.12em;
+    color: var(--text-primary);
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 1rem; }
+
+  .status-pill {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 2px;
+    letter-spacing: 0.12em;
+  }
+  .status-pill.green { background: rgba(39,174,96,0.15); border: 1px solid rgba(39,174,96,0.4); color: var(--green-ok); }
+  .status-pill.red { background: rgba(231,76,60,0.15); border: 1px solid rgba(231,76,60,0.4); color: var(--red-bright); }
+
+  .clock {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+
+  /* CONTENT PANEL */
+  .content-panel {
+    flex: 1;
+    padding: 2rem;
+    display: none;
+  }
+  .content-panel.active { display: block; }
+
+  /* SECTION HEADING */
+  .section-heading {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.8rem;
+    letter-spacing: 0.12em;
+    color: var(--gold-bright);
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+  }
+  .section-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    letter-spacing: 0.18em;
+    margin-bottom: 2rem;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.5;
+  }
+
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+  /* STAT CARDS */
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.4rem;
+  }
+  .stat-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    line-height: 1;
+  }
+  .stat-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+  .stat-accent {
+    position: absolute;
+    right: 1rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    opacity: 0.15;
+  }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.9rem;
+  }
+  .data-table th {
+    background: rgba(0,0,0,0.3);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    padding: 0.7rem 1rem;
+    text-align: left;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-bright);
+  }
+  .data-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid rgba(201,168,76,0.07);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+  }
+  .data-table tr:hover td { background: rgba(201,168,76,0.04); }
+
+  .badge {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .badge-green { background: rgba(39,174,96,0.2); border: 1px solid rgba(39,174,96,0.4); color: #2ecc71; }
+  .badge-red { background: rgba(231,76,60,0.2); border: 1px solid rgba(231,76,60,0.4); color: #e74c3c; }
+  .badge-amber { background: rgba(243,156,18,0.2); border: 1px solid rgba(243,156,18,0.4); color: #f39c12; }
+  .badge-blue { background: rgba(52,152,219,0.2); border: 1px solid rgba(52,152,219,0.4); color: #3498db; }
+  .badge-gray { background: rgba(100,100,100,0.2); border: 1px solid rgba(100,100,100,0.4); color: #aaa; }
+
+  /* TIMETABLE */
+  .timetable-grid {
+    display: grid;
+    grid-template-columns: 100px repeat(7, 1fr);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    font-size: 0.8rem;
+  }
+  .tt-header {
+    background: rgba(0,0,0,0.4);
+    padding: 0.6rem 0.4rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-align: center;
+    border-bottom: 1px solid var(--border-bright);
+    border-right: 1px solid var(--border);
+  }
+  .tt-cell {
+    padding: 0.55rem 0.4rem;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    text-align: center;
+    color: var(--text-secondary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    transition: background 0.15s;
+  }
+  .tt-cell:hover { background: rgba(201,168,76,0.06); }
+  .tt-cell.on-duty { background: rgba(74,92,42,0.35); color: #aed672; border-color: rgba(74,92,42,0.5); }
+  .tt-cell.off-duty { color: var(--text-muted); }
+  .tt-cell.alert-duty { background: rgba(192,57,43,0.2); color: #e74c3c; }
+  .tt-row-label {
+    background: rgba(0,0,0,0.25);
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border-bright);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+  }
+
+  /* FORM */
+  .form-row { margin-bottom: 1.2rem; }
+  .form-label {
+    display: block;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.7rem 0.9rem;
+    color: var(--text-primary);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(201,168,76,0.1);
+  }
+  .form-select { cursor: pointer; }
+  .form-select option { background: var(--bg-dark); }
+  .form-textarea { resize: vertical; min-height: 100px; }
+
+  .severity-select { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.4rem; }
+  .sev-btn {
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid;
+    transition: all 0.15s;
+    background: transparent;
+  }
+  .sev-btn.low { border-color: rgba(39,174,96,0.5); color: #2ecc71; }
+  .sev-btn.low.selected, .sev-btn.low:hover { background: rgba(39,174,96,0.2); }
+  .sev-btn.med { border-color: rgba(243,156,18,0.5); color: #f39c12; }
+  .sev-btn.med.selected, .sev-btn.med:hover { background: rgba(243,156,18,0.2); }
+  .sev-btn.high { border-color: rgba(231,76,60,0.5); color: #e74c3c; }
+  .sev-btn.high.selected, .sev-btn.high:hover { background: rgba(231,76,60,0.2); }
+  .sev-btn.critical { border-color: rgba(192,57,43,0.8); color: #c0392b; }
+  .sev-btn.critical.selected, .sev-btn.critical:hover { background: rgba(192,57,43,0.25); }
+
+  .btn-submit {
+    padding: 0.8rem 2.5rem;
+    background: linear-gradient(135deg, var(--olive) 0%, var(--olive-dark) 100%);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    color: var(--gold-bright);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-submit:hover { box-shadow: 0 0 20px rgba(201,168,76,0.3); transform: translateY(-1px); }
+
+  .btn-danger {
+    padding: 0.5rem 1.2rem;
+    background: transparent;
+    border: 1px solid rgba(231,76,60,0.5);
+    border-radius: 2px;
+    color: #e74c3c;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-danger:hover { background: rgba(231,76,60,0.15); }
+
+  .btn-small {
+    padding: 0.35rem 0.8rem;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--gold);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-small:hover { background: rgba(201,168,76,0.2); border-color: var(--gold); }
+
+  /* ALERT SYSTEM */
+  .alert-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 1.2rem;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+    border-left: 4px solid;
+  }
+  .alert-bar.red { background: rgba(192,57,43,0.12); border-color: #c0392b; }
+  .alert-bar.amber { background: rgba(243,156,18,0.12); border-color: #f39c12; }
+  .alert-bar.green { background: rgba(39,174,96,0.12); border-color: #27ae60; }
+  .alert-bar.blue { background: rgba(52,152,219,0.12); border-color: #3498db; }
+  .alert-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .alert-icon { font-size: 1rem; flex-shrink: 0; }
+  .alert-text { font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 600; }
+
+  /* MEMBER DIRECTORY */
+  .member-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .member-card:hover { border-color: var(--border-bright); }
+  .member-avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: var(--olive-dark);
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: var(--gold-bright);
+    flex-shrink: 0;
+  }
+  .member-info { flex: 1; }
+  .member-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .member-rank {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+  .member-meta {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* PERFORMER */
+  .performer-hero {
+    background: linear-gradient(135deg, var(--olive-dark) 0%, #1a1a0a 50%, #2a1a05 100%);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .performer-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.1) 0%, transparent 60%);
+  }
+  .performer-rank-icon {
+    font-size: 3.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .performer-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 2.5rem;
+    letter-spacing: 0.1em;
+    color: var(--gold-bright);
+    text-shadow: 0 0 30px rgba(240,192,64,0.5);
+  }
+  .performer-title {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.2em;
+    margin: 0.5rem 0 1.5rem;
+  }
+  .performer-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .performer-stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .performer-stat-lbl {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.15em;
+  }
+
+  /* MAP PLACEHOLDER */
+  .map-container {
+    background: var(--bg-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    height: 380px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(74,92,42,0.15) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,92,42,0.15) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+  .map-overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(13,15,10,0.6) 100%);
+  }
+  .map-pin {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid;
+    cursor: pointer;
+  }
+  .map-pin::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid;
+    border-color: inherit;
+    opacity: 0.4;
+    animation: pulse 2s infinite;
+  }
+  .map-pin.green { background: rgba(39,174,96,0.6); border-color: #27ae60; }
+  .map-pin.red { background: rgba(231,76,60,0.6); border-color: #e74c3c; }
+  .map-pin.amber { background: rgba(243,156,18,0.6); border-color: #f39c12; }
+  .map-label {
+    position: absolute;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--gold);
+    white-space: nowrap;
+    transform: translateY(-20px);
+    letter-spacing: 0.08em;
+  }
+  .map-legend {
+    position: absolute;
+    bottom: 1rem; left: 1rem;
+    background: rgba(13,15,10,0.85);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.7rem;
+  }
+  .map-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .map-legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .map-info-box {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: rgba(13,15,10,0.9);
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  /* ABOUT */
+  .about-header {
+    text-align: center;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .about-team-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .about-team-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 3rem;
+    letter-spacing: 0.15em;
+    color: var(--text-primary);
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .team-member-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .team-member-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .team-member-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .team-avatar-large {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, var(--olive-dark), #1a1a0a);
+    border: 2px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1.8rem;
+    color: var(--gold-bright);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+  .team-member-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .team-member-role {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+  }
+
+  /* DASHBOARD SPECIFIC */
+  .activity-feed { max-height: 300px; overflow-y: auto; }
+  .activity-item {
+    display: flex;
+    gap: 0.8rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(201,168,76,0.07);
+    align-items: flex-start;
+  }
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .activity-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .activity-time {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ATTENDANCE SPECIFIC */
+  .attendance-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-top: 1rem;
+  }
+  .cal-day-header {
+    text-align: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    padding: 4px;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .cal-day.present { background: rgba(39,174,96,0.2); color: #2ecc71; border-color: rgba(39,174,96,0.3); }
+  .cal-day.absent { background: rgba(231,76,60,0.15); color: #e74c3c; border-color: rgba(231,76,60,0.25); }
+  .cal-day.leave { background: rgba(243,156,18,0.15); color: #f39c12; border-color: rgba(243,156,18,0.25); }
+  .cal-day.today { border-color: var(--gold); color: var(--gold-bright); font-weight: 700; }
+  .cal-day.empty { opacity: 0; pointer-events: none; }
+  .cal-day:hover:not(.empty) { transform: scale(1.1); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.4; }
+    70% { transform: scale(1.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .blink { animation: blink 1.5s infinite; }
+
+  /* NOTIFICATION TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 1rem 1.5rem;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--gold-bright);
+    z-index: 9000;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* SEPARATOR */
+  .sep {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+    margin: 1.5rem 0;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    height: 4px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--olive), var(--gold));
+    transition: width 0.5s ease;
+  }
+
+  /* Quick Response indicator */
+  .qrt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.4);
+    border-radius: 2px;
+    padding: 3px 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: #e74c3c;
+    letter-spacing: 0.12em;
+  }
+  .qrt-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #e74c3c;
+    animation: blink 1s infinite;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     LOGIN PAGE
+════════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-wrapper">
+    <div class="login-logo-area">
+      <div class="logo-dual">
+        <!-- RRU Logo -->
+        <div class="rru-logo-wrap">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="#c9a84c" stroke-width="1.5" stroke-dasharray="4 2"/>
+            <text x="24" y="19" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="9" fill="#c9a84c">RRU</text>
+            <text x="24" y="29" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="4.5" fill="#8a7d55">RASHTRIYA</text>
+            <text x="24" y="34.5" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="4.5" fill="#8a7d55">RAKSHA</text>
+            <circle cx="24" cy="24" r="22" stroke="#4a5c2a" stroke-width="0.5"/>
+            <!-- Shield icon -->
+            <path d="M24 8 L30 11 L30 18 C30 22 27 25 24 26 C21 25 18 22 18 18 L18 11 Z" stroke="#c9a84c" stroke-width="0.8" fill="rgba(201,168,76,0.08)"/>
+          </svg>
+        </div>
+
+        <div class="login-divider-logo"></div>
+
+        <!-- App Logo -->
+        <div class="app-logo-wrap">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <!-- Circular base -->
+            <circle cx="24" cy="24" r="21" stroke="#f0c040" stroke-width="1.5"/>
+            <!-- Shield main -->
+            <path d="M24 6 L36 11 L36 24 C36 32 30 38 24 41 C18 38 12 32 12 24 L12 11 Z" fill="rgba(74,92,42,0.5)" stroke="#c9a84c" stroke-width="1.2"/>
+            <!-- Inner shield -->
+            <path d="M24 10 L33 14 L33 24 C33 30 29 35 24 37 C19 35 15 30 15 24 L15 14 Z" fill="rgba(26,26,10,0.6)" stroke="#f0c040" stroke-width="0.6"/>
+            <!-- R letter -->
+            <text x="24" y="27" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="900" font-size="14" fill="#f0c040">R</text>
+            <!-- Top star -->
+            <polygon points="24,5 24.5,6.5 26,6.5 24.8,7.5 25.3,9 24,8.1 22.7,9 23.2,7.5 22,6.5 23.5,6.5" fill="#f0c040"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="login-title">THE RAKSHAKS</div>
+      <div class="login-subtitle">Rashtriya Raksha University · Security Force & QRT</div>
+    </div>
+
+    <div class="login-card">
+      <div class="corner-mark tl"></div>
+      <div class="corner-mark tr"></div>
+      <div class="corner-mark bl"></div>
+      <div class="corner-mark br"></div>
+
+      <div class="login-section-label">SECURE ACCESS PORTAL</div>
+
+      <div class="field-group">
+        <label class="field-label">Employee ID</label>
+        <input class="field-input" type="text" id="emp-id" placeholder="EMP-XXXX" autocomplete="off"/>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Password</label>
+        <input class="field-input" type="password" id="emp-pass" placeholder="••••••••"/>
+      </div>
+
+      <button class="btn-primary" onclick="doLogin()">AUTHENTICATE &nbsp;→</button>
+
+      <div class="login-footer-note">
+        CLASSIFIED SYSTEM · UNAUTHORIZED ACCESS IS STRICTLY PROHIBITED<br/>
+        RRU SECURITY DIVISION · TEAM B8
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MAIN APP PAGE
+════════════════════════════════════════════ -->
+<div id="page-main" class="page">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-app-logo">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <path d="M13 2 L21 5.5 L21 13 C21 17.5 17.5 21.5 13 23 C8.5 21.5 5 17.5 5 13 L5 5.5 Z" fill="rgba(74,92,42,0.6)" stroke="#c9a84c" stroke-width="1"/>
+          <text x="13" y="15" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="900" font-size="9" fill="#f0c040">R</text>
+        </svg>
+      </div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">RAKSHAKS</div>
+        <div class="sidebar-brand-sub">RRU SECURITY · QRT</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar">VS</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-name">Vivek Singh</div>
+        <div class="user-role">● ACTIVE DUTY</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">NAVIGATION</div>
+
+    <div class="nav-item active" onclick="switchPanel('dashboard', this)">
+      <span class="nav-icon">⬡</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="switchPanel('attendance', this)">
+      <span class="nav-icon">◈</span> Attendance
+    </div>
+    <div class="nav-item" onclick="switchPanel('timetable', this)">
+      <span class="nav-icon">◫</span> Duty Timetable
+    </div>
+    <div class="nav-item" onclick="switchPanel('complaint', this)">
+      <span class="nav-icon">◬</span> Complaint Report
+    </div>
+    <div class="nav-item" onclick="switchPanel('incident', this)">
+      <span class="nav-icon">⚑</span> Incident Report
+      <span class="alert-badge">2</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('alerts', this)">
+      <span class="nav-icon">◉</span> Alert System
+      <span class="alert-badge">3</span>
+    </div>
+    <div class="nav-item" onclick="switchPanel('directory', this)">
+      <span class="nav-icon">◧</span> Member Directory
+    </div>
+    <div class="nav-item" onclick="switchPanel('map', this)">
+      <span class="nav-icon">◎</span> Operations Map
+    </div>
+    <div class="nav-item" onclick="switchPanel('performer', this)">
+      <span class="nav-icon">★</span> Top Performer
+    </div>
+    <div class="nav-item" onclick="switchPanel('about', this)">
+      <span class="nav-icon">◈</span> About Team B8
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="btn-logout" onclick="doLogout()">◄ LOG OUT</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">COMMAND DASHBOARD</div>
+      <div class="topbar-right">
+        <div class="qrt-badge"><span class="qrt-dot"></span>QRT ACTIVE</div>
+        <span class="status-pill green">SYSTEM NOMINAL</span>
+        <div class="clock" id="main-clock">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="content-panel active" id="panel-dashboard">
+      <div class="section-heading">Command Dashboard</div>
+      <div class="section-sub">OVERVIEW · LIVE STATUS · RECENT ACTIVITY</div>
+
+      <div class="grid-4" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <div class="stat-label">ACTIVE PERSONNEL</div>
+          <div class="stat-value">18</div>
+          <div class="stat-sub">ON DUTY TODAY</div>
+          <div class="stat-accent">👤</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">INCIDENTS (MTD)</div>
+          <div class="stat-value gold" style="color: var(--red-bright);">07</div>
+          <div class="stat-sub">2 UNRESOLVED</div>
+          <div class="stat-accent">⚑</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">COMPLAINTS</div>
+          <div class="stat-value" style="color: #f39c12;">12</div>
+          <div class="stat-sub">THIS MONTH</div>
+          <div class="stat-accent">◬</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ATTENDANCE RATE</div>
+          <div class="stat-value" style="color: var(--green-ok);">94%</div>
+          <div class="stat-sub">ABOVE TARGET</div>
+          <div class="stat-accent">◈</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">⬡ Live Activity Feed</div>
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-dot" style="background: #e74c3c;"></div>
+              <div class="activity-text">Incident reported at Gate 3 – unauthorized access attempt</div>
+              <div class="activity-time">09:14</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background: #f39c12;"></div>
+              <div class="activity-text">Student S-2248 complaint filed – dress code violation</div>
+              <div class="activity-time">08:52</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background: #27ae60;"></div>
+              <div class="activity-text">Team Alpha shift handover completed – Block D</div>
+              <div class="activity-time">08:30</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background: #3498db;"></div>
+              <div class="activity-text">Morning muster parade attendance marked – 18/20</div>
+              <div class="activity-time">07:45</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background: #27ae60;"></div>
+              <div class="activity-text">Perimeter sweep completed – all sectors clear</div>
+              <div class="activity-time">07:00</div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background: #f39c12;"></div>
+              <div class="activity-text">QRT standby team deployed to Admin Block</div>
+              <div class="activity-time">06:30</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">★ Top Performer Snapshot</div>
+          <div style="text-align:center; padding: 1rem 0;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏅</div>
+            <div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.8rem; letter-spacing:0.08em; color: var(--gold-bright);">Soumalya Mukherjee</div>
+            <div style="font-family:'Share Tech Mono',monospace; font-size:0.68rem; color: var(--text-muted); letter-spacing:0.15em; margin:0.4rem 0 1rem;">TEAM B8 · APRIL 2025</div>
+            <div style="display: flex; justify-content: center; gap: 2rem;">
+              <div><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.5rem; font-weight:700; color:var(--gold);">100%</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">ATTENDANCE</div></div>
+              <div><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.5rem; font-weight:700; color:var(--gold);">12</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">RESOLVED</div></div>
+              <div><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.5rem; font-weight:700; color:var(--gold);">A+</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">RATING</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="card">
+        <div class="card-title">◫ Today's Duty Snapshot</div>
+        <table class="data-table">
+          <thead><tr><th>Officer</th><th>Post</th><th>Shift</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Vivek Singh</td><td>Main Gate</td><td>0600 – 1400</td><td><span class="badge badge-green">ON DUTY</span></td></tr>
+            <tr><td>Soumalya Mukherjee</td><td>Admin Block</td><td>1400 – 2200</td><td><span class="badge badge-amber">STANDBY</span></td></tr>
+            <tr><td>Sunishka Panwar</td><td>Perimeter East</td><td>2200 – 0600</td><td><span class="badge badge-gray">REST</span></td></tr>
+            <tr><td>Rahul Desai</td><td>QRT Vehicle</td><td>0600 – 1800</td><td><span class="badge badge-green">ON DUTY</span></td></tr>
+            <tr><td>Priya Nair</td><td>Control Room</td><td>0800 – 2000</td><td><span class="badge badge-green">ON DUTY</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ATTENDANCE ── -->
+    <div class="content-panel" id="panel-attendance">
+      <div class="section-heading">Attendance Register</div>
+      <div class="section-sub">MONTHLY RECORD · APRIL 2025</div>
+
+      <div class="grid-2" style="margin-bottom:1.5rem;">
+        <div class="card">
+          <div class="card-title">◈ Your Attendance – April 2025</div>
+          <div style="display:flex; gap:1.5rem; margin-bottom: 1rem;">
+            <div><div class="stat-value" style="font-size:1.8rem; color: var(--green-ok);">22</div><div class="stat-sub">PRESENT</div></div>
+            <div><div class="stat-value" style="font-size:1.8rem; color:#e74c3c;">1</div><div class="stat-sub">ABSENT</div></div>
+            <div><div class="stat-value" style="font-size:1.8rem; color:#f39c12;">2</div><div class="stat-sub">LEAVE</div></div>
+            <div><div class="stat-value" style="font-size:1.8rem; color: var(--gold);">96%</div><div class="stat-sub">RATE</div></div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:96%;"></div></div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:var(--text-muted); margin-top:6px;">TARGET: 90% · STATUS: <span style="color:var(--green-ok);">EXCEEDED ✓</span></div>
+
+          <!-- Mini calendar -->
+          <div style="margin-top: 1.5rem;">
+            <div class="attendance-calendar">
+              <div class="cal-day-header">SUN</div><div class="cal-day-header">MON</div><div class="cal-day-header">TUE</div>
+              <div class="cal-day-header">WED</div><div class="cal-day-header">THU</div><div class="cal-day-header">FRI</div><div class="cal-day-header">SAT</div>
+              <!-- Row 1 -->
+              <div class="cal-day empty"></div><div class="cal-day present">1</div><div class="cal-day present">2</div>
+              <div class="cal-day present">3</div><div class="cal-day present">4</div><div class="cal-day present">5</div><div class="cal-day absent">6</div>
+              <!-- Row 2 -->
+              <div class="cal-day present">7</div><div class="cal-day present">8</div><div class="cal-day today">9</div>
+              <div class="cal-day present">10</div><div class="cal-day leave">11</div><div class="cal-day leave">12</div><div class="cal-day present">13</div>
+              <!-- Row 3 -->
+              <div class="cal-day present">14</div><div class="cal-day present">15</div><div class="cal-day present">16</div>
+              <div class="cal-day present">17</div><div class="cal-day present">18</div><div class="cal-day present">19</div><div class="cal-day present">20</div>
+              <!-- Row 4 -->
+              <div class="cal-day present">21</div><div class="cal-day present">22</div><div class="cal-day present">23</div>
+              <div class="cal-day present">24</div><div class="cal-day present">25</div><div class="cal-day present">26</div><div class="cal-day present">27</div>
+              <!-- Row 5 -->
+              <div class="cal-day present">28</div><div class="cal-day present">29</div><div class="cal-day present">30</div>
+              <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+            </div>
+            <div style="display:flex; gap:1rem; margin-top:0.8rem; font-family:'Share Tech Mono',monospace; font-size:0.6rem;">
+              <span style="color:#2ecc71;">■ Present</span>
+              <span style="color:#e74c3c;">■ Absent</span>
+              <span style="color:#f39c12;">■ Leave</span>
+              <span style="color:var(--gold);">■ Today</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">◧ Team Attendance Overview</div>
+          <table class="data-table">
+            <thead><tr><th>Officer</th><th>Present</th><th>Absent</th><th>Rate</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Soumalya Mukherjee</td><td>30</td><td>0</td><td style="color:var(--green-ok)">100%</td><td><span class="badge badge-green">EXCELLENT</span></td></tr>
+              <tr><td>Vivek Singh</td><td>29</td><td>1</td><td style="color:var(--green-ok)">97%</td><td><span class="badge badge-green">EXCELLENT</span></td></tr>
+              <tr><td>Sunishka Panwar</td><td>28</td><td>2</td><td style="color:var(--gold)">93%</td><td><span class="badge badge-amber">GOOD</span></td></tr>
+              <tr><td>Rahul Desai</td><td>25</td><td>5</td><td style="color:#f39c12">83%</td><td><span class="badge badge-amber">AVERAGE</span></td></tr>
+              <tr><td>Priya Nair</td><td>27</td><td>3</td><td style="color:var(--gold)">90%</td><td><span class="badge badge-green">GOOD</span></td></tr>
+              <tr><td>Arun Sharma</td><td>22</td><td>8</td><td style="color:#e74c3c">73%</td><td><span class="badge badge-red">BELOW PAR</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="sep"></div>
+          <div class="card-title" style="margin-bottom:0.8rem;">✚ Mark Today's Attendance</div>
+          <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <button class="btn-submit" style="padding:0.5rem 1.5rem; font-size:0.85rem;" onclick="showToast('✔ Attendance marked as PRESENT')">MARK PRESENT</button>
+            <button class="btn-danger" onclick="showToast('Marked as ABSENT')">MARK ABSENT</button>
+            <button class="btn-small" onclick="showToast('Leave request submitted')">REQUEST LEAVE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TIMETABLE ── -->
+    <div class="content-panel" id="panel-timetable">
+      <div class="section-heading">Weekly Duty Timetable</div>
+      <div class="section-sub">SHIFT SCHEDULE · CURRENT WEEK</div>
+
+      <div class="card" style="overflow-x: auto;">
+        <div class="card-title">◫ Shift Board – W14 / April 2025</div>
+        <div class="timetable-grid" style="min-width: 700px;">
+          <!-- Headers -->
+          <div class="tt-header">OFFICER</div>
+          <div class="tt-header">MON</div><div class="tt-header">TUE</div><div class="tt-header">WED</div>
+          <div class="tt-header">THU</div><div class="tt-header">FRI</div><div class="tt-header">SAT</div><div class="tt-header">SUN</div>
+          <!-- Row 1 -->
+          <div class="tt-row-label">S. Mukherjee</div>
+          <div class="tt-cell on-duty">0600–1400</div><div class="tt-cell on-duty">0600–1400</div><div class="tt-cell off-duty">OFF</div>
+          <div class="tt-cell on-duty">0600–1400</div><div class="tt-cell on-duty">0600–1400</div><div class="tt-cell on-duty">0600–1400</div><div class="tt-cell off-duty">OFF</div>
+          <!-- Row 2 -->
+          <div class="tt-row-label">V. Singh</div>
+          <div class="tt-cell on-duty">1400–2200</div><div class="tt-cell off-duty">OFF</div><div class="tt-cell on-duty">1400–2200</div>
+          <div class="tt-cell on-duty">1400–2200</div><div class="tt-cell alert-duty">QRT</div><div class="tt-cell on-duty">1400–2200</div><div class="tt-cell on-duty">1400–2200</div>
+          <!-- Row 3 -->
+          <div class="tt-row-label">S. Panwar</div>
+          <div class="tt-cell on-duty">2200–0600</div><div class="tt-cell on-duty">2200–0600</div><div class="tt-cell on-duty">2200–0600</div>
+          <div class="tt-cell off-duty">OFF</div><div class="tt-cell on-duty">2200–0600</div><div class="tt-cell off-duty">OFF</div><div class="tt-cell on-duty">2200–0600</div>
+          <!-- Row 4 -->
+          <div class="tt-row-label">R. Desai</div>
+          <div class="tt-cell alert-duty">QRT</div><div class="tt-cell on-duty">0600–1800</div><div class="tt-cell on-duty">0600–1800</div>
+          <div class="tt-cell on-duty">0600–1800</div><div class="tt-cell on-duty">0600–1800</div><div class="tt-cell off-duty">OFF</div><div class="tt-cell off-duty">OFF</div>
+          <!-- Row 5 -->
+          <div class="tt-row-label">P. Nair</div>
+          <div class="tt-cell on-duty">0800–2000</div><div class="tt-cell on-duty">0800–2000</div><div class="tt-cell off-duty">OFF</div>
+          <div class="tt-cell on-duty">0800–2000</div><div class="tt-cell on-duty">0800–2000</div><div class="tt-cell alert-duty">QRT</div><div class="tt-cell off-duty">OFF</div>
+          <!-- Row 6 -->
+          <div class="tt-row-label">A. Sharma</div>
+          <div class="tt-cell off-duty">OFF</div><div class="tt-cell on-duty">1400–2200</div><div class="tt-cell on-duty">1400–2200</div>
+          <div class="tt-cell on-duty">1400–2200</div><div class="tt-cell off-duty">OFF</div><div class="tt-cell on-duty">1400–2200</div><div class="tt-cell alert-duty">QRT</div>
+        </div>
+
+        <div style="display:flex; gap:1.5rem; margin-top:1rem; font-family:'Share Tech Mono',monospace; font-size:0.62rem;">
+          <span style="color:#aed672;">■ On Duty</span>
+          <span style="color:var(--text-muted);">■ Off Duty</span>
+          <span style="color:#e74c3c;">■ QRT Alert Duty</span>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">SHIFT A – MORNING</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:2;">
+            <div>⏱ 0600 – 1400 hrs</div>
+            <div>📍 Main Gate + Admin Block</div>
+            <div>👤 Strength: 6 personnel</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">SHIFT B – AFTERNOON</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:2;">
+            <div>⏱ 1400 – 2200 hrs</div>
+            <div>📍 Perimeter + Hostels</div>
+            <div>👤 Strength: 7 personnel</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">SHIFT C – NIGHT</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:2;">
+            <div>⏱ 2200 – 0600 hrs</div>
+            <div>📍 All Sectors + QRT Standby</div>
+            <div>👤 Strength: 5 personnel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── COMPLAINT ── -->
+    <div class="content-panel" id="panel-complaint">
+      <div class="section-heading">Complaint Report</div>
+      <div class="section-sub">FILE A COMPLAINT AGAINST STUDENT RULE VIOLATION</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">◬ Submit New Complaint</div>
+          <div class="form-row">
+            <label class="form-label">Student ID / Enrollment No.</label>
+            <input class="form-input" type="text" placeholder="RRU-2024-XXXX"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Student Name</label>
+            <input class="form-input" type="text" placeholder="Full name of student"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Batch / Programme</label>
+            <select class="form-select">
+              <option value="">— Select Programme —</option>
+              <option>B.Sc. Security Management</option>
+              <option>M.Sc. Forensic Science</option>
+              <option>B.A. Criminology</option>
+              <option>LLB Security Law</option>
+              <option>MBA Intelligence Management</option>
+              <option>Ph.D. Programme</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Violation Type</label>
+            <select class="form-select">
+              <option value="">— Select Violation —</option>
+              <option>Dress Code Violation</option>
+              <option>Unauthorized Zone Entry</option>
+              <option>Disrespect to Security Personnel</option>
+              <option>Late Night Movement</option>
+              <option>Possession of Prohibited Items</option>
+              <option>Vehicle Rule Violation</option>
+              <option>Identity Card Not Carried</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Location of Incident</label>
+            <input class="form-input" type="text" placeholder="Block / Gate / Area name"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Date & Time of Incident</label>
+            <input class="form-input" type="datetime-local"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Detailed Description</label>
+            <textarea class="form-textarea" placeholder="Describe the rule violation in detail…"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Severity</label>
+            <div class="severity-select">
+              <button class="sev-btn low selected" onclick="setSev(this,'low')">LOW</button>
+              <button class="sev-btn med" onclick="setSev(this,'med')">MEDIUM</button>
+              <button class="sev-btn high" onclick="setSev(this,'high')">HIGH</button>
+            </div>
+          </div>
+          <button class="btn-submit" onclick="showToast('✔ Complaint filed successfully')">FILE COMPLAINT →</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">◧ Recent Complaints</div>
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Student</th><th>Violation</th><th>Severity</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="font-mono" style="font-size:0.75rem;">#C-041</td><td>S-2248</td><td>Dress Code</td><td><span class="badge badge-amber">MED</span></td><td><span class="badge badge-blue">REVIEW</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.75rem;">#C-040</td><td>S-1834</td><td>Unauth. Zone</td><td><span class="badge badge-red">HIGH</span></td><td><span class="badge badge-green">RESOLVED</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.75rem;">#C-039</td><td>S-2901</td><td>ID Card</td><td><span class="badge badge-gray">LOW</span></td><td><span class="badge badge-green">RESOLVED</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.75rem;">#C-038</td><td>S-3012</td><td>Vehicle Rule</td><td><span class="badge badge-amber">MED</span></td><td><span class="badge badge-blue">REVIEW</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.75rem;">#C-037</td><td>S-1102</td><td>Night Move</td><td><span class="badge badge-red">HIGH</span></td><td><span class="badge badge-green">RESOLVED</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INCIDENT ── -->
+    <div class="content-panel" id="panel-incident">
+      <div class="section-heading">Incident Report</div>
+      <div class="section-sub">SECURITY INCIDENTS · OFFICIAL RECORD</div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">⚑ File Incident Report</div>
+          <div class="form-row">
+            <label class="form-label">Incident Reference No.</label>
+            <input class="form-input font-mono" type="text" value="INC-2025-043" readonly style="color:var(--gold);"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Reporting Officer</label>
+            <input class="form-input" type="text" value="Vivek Singh – EMP-0042" readonly style="color:var(--text-secondary);"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Incident Type</label>
+            <select class="form-select">
+              <option>Unauthorized Campus Entry</option>
+              <option>Physical Altercation</option>
+              <option>Theft / Suspected Theft</option>
+              <option>Suspicious Activity</option>
+              <option>Fire / Safety Hazard</option>
+              <option>Medical Emergency</option>
+              <option>Vandalism</option>
+              <option>Cyber / Digital Threat</option>
+              <option>Other Security Breach</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Date & Time</label>
+            <input class="form-input" type="datetime-local"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Location</label>
+            <input class="form-input" type="text" placeholder="Exact location on campus"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Persons Involved</label>
+            <input class="form-input" type="text" placeholder="Names / IDs (comma separated)"/>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Incident Description</label>
+            <textarea class="form-textarea" style="min-height:120px;" placeholder="Provide full account of the incident…"></textarea>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Severity Level</label>
+            <div class="severity-select">
+              <button class="sev-btn low" onclick="setSev(this,'low')">LOW</button>
+              <button class="sev-btn med selected" onclick="setSev(this,'med')">MEDIUM</button>
+              <button class="sev-btn high" onclick="setSev(this,'high')">HIGH</button>
+              <button class="sev-btn critical" onclick="setSev(this,'critical')">CRITICAL</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Action Taken</label>
+            <textarea class="form-textarea" style="min-height:70px;" placeholder="Immediate action taken at scene…"></textarea>
+          </div>
+          <button class="btn-submit" onclick="showToast('⚑ Incident report submitted')">SUBMIT REPORT →</button>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:1.5rem;">
+            <div class="card-title">◈ Open Incidents</div>
+            <table class="data-table">
+              <thead><tr><th>Ref No.</th><th>Type</th><th>Severity</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="font-mono" style="font-size:0.75rem;">INC-041</td><td>Unauth. Entry</td>
+                  <td><span class="badge badge-red">HIGH</span></td>
+                  <td><span class="badge badge-amber">OPEN</span></td>
+                  <td><button class="btn-small" onclick="showToast('Incident INC-041 closed')">CLOSE</button></td>
+                </tr>
+                <tr>
+                  <td class="font-mono" style="font-size:0.75rem;">INC-040</td><td>Suspicious Act.</td>
+                  <td><span class="badge badge-amber">MED</span></td>
+                  <td><span class="badge badge-amber">OPEN</span></td>
+                  <td><button class="btn-small" onclick="showToast('Incident INC-040 closed')">CLOSE</button></td>
+                </tr>
+                <tr>
+                  <td class="font-mono" style="font-size:0.75rem;">INC-039</td><td>Medical Emerg.</td>
+                  <td><span class="badge badge-blue">LOW</span></td>
+                  <td><span class="badge badge-green">CLOSED</span></td>
+                  <td><button class="btn-small">VIEW</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📊 Incident Statistics (MTD)</div>
+            <div class="grid-2" style="gap:0.8rem;">
+              <div style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:4px; padding:0.8rem; text-align:center;">
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:700; color:#e74c3c;">7</div>
+                <div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">TOTAL</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:4px; padding:0.8rem; text-align:center;">
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:700; color:#f39c12;">2</div>
+                <div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">OPEN</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:4px; padding:0.8rem; text-align:center;">
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:700; color:#27ae60;">5</div>
+                <div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">RESOLVED</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:4px; padding:0.8rem; text-align:center;">
+                <div style="font-family:'Barlow Condensed',sans-serif; font-size:2rem; font-weight:700; color: var(--gold);">71%</div>
+                <div style="font-family:'Share Tech Mono',monospace; font-size:0.6rem; color:var(--text-muted);">RESOLVE RATE</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ALERTS ── -->
+    <div class="content-panel" id="panel-alerts">
+      <div class="section-heading">Alert System</div>
+      <div class="section-sub">LIVE SECURITY ALERTS · BROADCAST CENTER</div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:1.5rem;">
+            <div class="card-title">◉ Active Alerts</div>
+            <div class="alert-bar red">
+              <span class="alert-icon blink">🔴</span>
+              <span class="alert-text">CRITICAL – Unauthorized vehicle detected at Gate 1. QRT en route.</span>
+              <div class="alert-time">09:42 AM</div>
+            </div>
+            <div class="alert-bar amber">
+              <span class="alert-icon">🟡</span>
+              <span class="alert-text">WARNING – Unidentified individual in Restricted Zone B, Block 4.</span>
+              <div class="alert-time">08:17 AM</div>
+            </div>
+            <div class="alert-bar blue">
+              <span class="alert-icon">🔵</span>
+              <span class="alert-text">INFO – Routine perimeter check completed. All sectors clear except East Wing.</span>
+              <div class="alert-time">07:30 AM</div>
+            </div>
+            <div class="alert-bar green">
+              <span class="alert-icon">🟢</span>
+              <span class="alert-text">RESOLVED – INC-039 medical emergency handled. Officer Panwar commended.</span>
+              <div class="alert-time">Yesterday</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📡 Broadcast New Alert</div>
+            <div class="form-row">
+              <label class="form-label">Alert Type</label>
+              <select class="form-select" id="alert-type">
+                <option value="red">🔴 CRITICAL</option>
+                <option value="amber">🟡 WARNING</option>
+                <option value="blue" selected>🔵 INFORMATION</option>
+                <option value="green">🟢 RESOLVED</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Alert Message</label>
+              <textarea class="form-textarea" style="min-height:80px;" id="alert-msg" placeholder="Enter alert message to broadcast…"></textarea>
+            </div>
+            <div style="display:flex; gap:0.8rem;">
+              <button class="btn-submit" style="padding:0.6rem 1.5rem; font-size:0.85rem;" onclick="broadcastAlert()">BROADCAST →</button>
+              <button class="btn-danger" onclick="showToast('All alerts cleared')">CLEAR ALL</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📋 Alert Log – Last 7 Days</div>
+          <table class="data-table">
+            <thead><tr><th>Date/Time</th><th>Type</th><th>Description</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 09 09:42</td><td><span class="badge badge-red">CRITICAL</span></td><td>Gate 1 vehicle</td><td><span class="badge badge-amber">ACTIVE</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 09 08:17</td><td><span class="badge badge-amber">WARNING</span></td><td>Restricted zone</td><td><span class="badge badge-amber">ACTIVE</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 08 15:30</td><td><span class="badge badge-red">CRITICAL</span></td><td>Fire alarm Block C</td><td><span class="badge badge-green">CLOSED</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 08 11:00</td><td><span class="badge badge-blue">INFO</span></td><td>VVIP visit security</td><td><span class="badge badge-green">CLOSED</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 07 22:15</td><td><span class="badge badge-amber">WARNING</span></td><td>Night perimeter breach</td><td><span class="badge badge-green">CLOSED</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 07 14:00</td><td><span class="badge badge-blue">INFO</span></td><td>System maintenance</td><td><span class="badge badge-green">CLOSED</span></td></tr>
+              <tr><td class="font-mono" style="font-size:0.72rem;">Apr 06 09:30</td><td><span class="badge badge-red">CRITICAL</span></td><td>Medical emergency</td><td><span class="badge badge-green">CLOSED</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DIRECTORY ── -->
+    <div class="content-panel" id="panel-directory">
+      <div class="section-heading">Member Directory</div>
+      <div class="section-sub">SECURITY FORCE PERSONNEL REGISTRY</div>
+
+      <div style="display:flex; gap:1rem; margin-bottom:1.5rem; align-items:center; flex-wrap:wrap;">
+        <input class="form-input" type="text" placeholder="Search personnel…" style="max-width:280px;" onkeyup="filterDir(this.value)"/>
+        <select class="form-select" style="max-width:180px;">
+          <option>All Units</option><option>Security Force</option><option>QRT</option><option>Admin Support</option>
+        </select>
+        <span class="status-pill green" style="margin-left:auto;">20 ACTIVE PERSONNEL</span>
+      </div>
+
+      <div id="dir-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:1rem;">
+        <!-- Members will be rendered by JS -->
+      </div>
+    </div>
+
+    <!-- ── MAP ── -->
+    <div class="content-panel" id="panel-map">
+      <div class="section-heading">Operations Map</div>
+      <div class="section-sub">CAMPUS DEPLOYMENT OVERVIEW · LIVE POSITIONS</div>
+
+      <div class="map-container">
+        <div class="map-grid"></div>
+        <div class="map-overlay"></div>
+
+        <!-- Campus zones labels -->
+        <div style="position:absolute; top:10%; left:20%; font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:rgba(201,168,76,0.5); letter-spacing:0.1em;">ACADEMIC BLOCK</div>
+        <div style="position:absolute; top:30%; left:55%; font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:rgba(201,168,76,0.5); letter-spacing:0.1em;">ADMIN BLOCK</div>
+        <div style="position:absolute; bottom:25%; left:15%; font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:rgba(201,168,76,0.5); letter-spacing:0.1em;">HOSTEL ZONE A</div>
+        <div style="position:absolute; bottom:25%; right:20%; font-family:'Share Tech Mono',monospace; font-size:0.65rem; color:rgba(201,168,76,0.5); letter-spacing:0.1em;">HOSTEL ZONE B</div>
+
+        <!-- Zone outlines -->
+        <svg style="position:absolute;inset:0;width:100%;height:100%;" viewBox="0 0 800 380">
+          <rect x="130" y="30" width="200" height="120" rx="4" stroke="rgba(74,92,42,0.4)" stroke-width="1" fill="rgba(74,92,42,0.06)" stroke-dasharray="6 3"/>
+          <rect x="390" y="100" width="160" height="100" rx="4" stroke="rgba(74,92,42,0.4)" stroke-width="1" fill="rgba(74,92,42,0.06)" stroke-dasharray="6 3"/>
+          <rect x="80" y="250" width="180" height="100" rx="4" stroke="rgba(74,92,42,0.3)" stroke-width="1" fill="rgba(74,92,42,0.05)" stroke-dasharray="6 3"/>
+          <rect x="530" y="250" width="180" height="100" rx="4" stroke="rgba(74,92,42,0.3)" stroke-width="1" fill="rgba(74,92,42,0.05)" stroke-dasharray="6 3"/>
+          <!-- Roads -->
+          <line x1="0" y1="190" x2="800" y2="190" stroke="rgba(201,168,76,0.15)" stroke-width="8"/>
+          <line x1="380" y1="0" x2="380" y2="380" stroke="rgba(201,168,76,0.15)" stroke-width="8"/>
+          <text x="400" y="196" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="9" fill="rgba(201,168,76,0.4)">MAIN ROAD</text>
+        </svg>
+
+        <!-- Pins -->
+        <div class="map-pin green" style="left:17%; top:12%;" title="Main Gate"></div>
+        <div class="map-label" style="left:17%; top:12%;">GATE 1</div>
+
+        <div class="map-pin green" style="right:18%; top:12%;" title="East Gate"></div>
+        <div class="map-label" style="right:18%; top:12%;">GATE 2</div>
+
+        <div class="map-pin red" style="left:15%; top:44%;" title="Incident Active"></div>
+        <div class="map-label" style="left:15%; top:44%;">INCIDENT</div>
+
+        <div class="map-pin amber" style="left:48%; top:60%;" title="QRT Position"></div>
+        <div class="map-label" style="left:48%; top:60%;">QRT-01</div>
+
+        <div class="map-pin green" style="left:48%; top:24%;" title="Control Room"></div>
+        <div class="map-label" style="left:48%; top:24%;">CTRL RM</div>
+
+        <div class="map-pin green" style="right:28%; bottom:20%;" title="Patrol Alpha"></div>
+        <div class="map-label" style="right:28%; bottom:20%;">PATROL A</div>
+
+        <div class="map-pin green" style="left:25%; bottom:18%;" title="Patrol Bravo"></div>
+        <div class="map-label" style="left:25%; bottom:18%;">PATROL B</div>
+
+        <!-- Legend -->
+        <div class="map-legend">
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:#27ae60;"></div>Active Post</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:#e74c3c;"></div>Incident</div>
+          <div class="map-legend-item"><div class="map-legend-dot" style="background:#f39c12;"></div>QRT Position</div>
+        </div>
+
+        <!-- Info box -->
+        <div class="map-info-box">
+          <div>CAMPUS: RRU, LAVAD</div>
+          <div>SECTOR: ALL CLEAR (EXCEPT W1)</div>
+          <div style="color:#e74c3c;" class="blink">INCIDENT: GATE 1 ACTIVE</div>
+          <div>QRT STATUS: DEPLOYED</div>
+          <div>LAST UPDATE: 09:47 HRS</div>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+      <div class="grid-4">
+        <div class="stat-card"><div class="stat-label">POSTS COVERED</div><div class="stat-value">12</div><div class="stat-sub">OF 14 TOTAL</div></div>
+        <div class="stat-card"><div class="stat-label">ACTIVE PATROLS</div><div class="stat-value" style="color:var(--green-ok);">4</div><div class="stat-sub">ON ROUTE</div></div>
+        <div class="stat-card"><div class="stat-label">ACTIVE INCIDENTS</div><div class="stat-value" style="color:#e74c3c;">1</div><div class="stat-sub">GATE 1</div></div>
+        <div class="stat-card"><div class="stat-label">QRT RESPONSE</div><div class="stat-value" style="color:var(--gold);">4 MIN</div><div class="stat-sub">AVG TIME</div></div>
+      </div>
+    </div>
+
+    <!-- ── TOP PERFORMER ── -->
+    <div class="content-panel" id="panel-performer">
+      <div class="section-heading">Top Performer</div>
+      <div class="section-sub">RECOGNITION OF EXCELLENCE · MONTHLY AWARD</div>
+
+      <div class="performer-hero" style="margin-bottom:2rem;">
+        <span class="performer-rank-icon">🏅</span>
+        <div style="font-family:'Share Tech Mono',monospace; font-size:0.7rem; letter-spacing:0.3em; color:var(--gold); margin-bottom:0.5rem;">OFFICER OF THE MONTH</div>
+        <div class="performer-name">SOUMALYA MUKHERJEE</div>
+        <div class="performer-title">SECURITY OFFICER · TEAM B8 · RRU · APRIL 2025</div>
+        <div style="display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem;">
+          <span class="badge badge-green">100% ATTENDANCE</span>
+          <span class="badge badge-blue">12 INCIDENTS RESOLVED</span>
+          <span class="badge badge-amber">OUTSTANDING CONDUCT</span>
+        </div>
+        <div class="performer-stats">
+          <div><div class="performer-stat-val">100%</div><div class="performer-stat-lbl">ATTENDANCE</div></div>
+          <div><div class="performer-stat-val">12</div><div class="performer-stat-lbl">RESOLVED</div></div>
+          <div><div class="performer-stat-val">0</div><div class="performer-stat-lbl">COMPLAINTS</div></div>
+          <div><div class="performer-stat-val">A+</div><div class="performer-stat-lbl">RATING</div></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.8rem; margin-bottom:0.5rem;">🥈</div>
+          <div style="font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.2rem; color:var(--text-primary);">Vivek Singh</div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:0.62rem; color:var(--text-muted); letter-spacing:0.15em; margin:4px 0 12px;">SECURITY OFFICER · TEAM B8</div>
+          <div class="grid-2" style="gap:0.5rem;">
+            <div style="background:rgba(0,0,0,0.2); border-radius:4px; padding:0.5rem;"><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:700; color:var(--gold);">97%</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:var(--text-muted);">ATTENDANCE</div></div>
+            <div style="background:rgba(0,0,0,0.2); border-radius:4px; padding:0.5rem;"><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:700; color:var(--gold);">9</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:var(--text-muted);">RESOLVED</div></div>
+          </div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <div style="font-size:1.8rem; margin-bottom:0.5rem;">🥉</div>
+          <div style="font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1.2rem; color:var(--text-primary);">Sunishka Panwar</div>
+          <div style="font-family:'Share Tech Mono',monospace; font-size:0.62rem; color:var(--text-muted); letter-spacing:0.15em; margin:4px 0 12px;">SECURITY OFFICER · TEAM B8</div>
+          <div class="grid-2" style="gap:0.5rem;">
+            <div style="background:rgba(0,0,0,0.2); border-radius:4px; padding:0.5rem;"><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:700; color:var(--gold);">93%</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:var(--text-muted);">ATTENDANCE</div></div>
+            <div style="background:rgba(0,0,0,0.2); border-radius:4px; padding:0.5rem;"><div style="font-family:'Barlow Condensed',sans-serif; font-size:1.4rem; font-weight:700; color:var(--gold);">8</div><div style="font-family:'Share Tech Mono',monospace; font-size:0.55rem; color:var(--text-muted);">RESOLVED</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 Ranking Criteria</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary); line-height:2.2;">
+            <div>◈ Attendance Rate (30%)</div>
+            <div>◈ Incidents Resolved (25%)</div>
+            <div>◈ Response Time (20%)</div>
+            <div>◈ Conduct & Discipline (15%)</div>
+            <div>◈ Complaints Handled (10%)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ABOUT ── -->
+    <div class="content-panel" id="panel-about">
+      <div class="about-header">
+        <div class="logo-dual" style="justify-content:center; margin-bottom:1.5rem;">
+          <!-- RRU Logo large -->
+          <div style="width:90px; height:90px; border-radius:50%; background:linear-gradient(145deg,#1a2a10,#2e4018); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; box-shadow: 0 0 30px rgba(201,168,76,0.3);">
+            <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+              <circle cx="35" cy="35" r="30" stroke="#c9a84c" stroke-width="1.5" stroke-dasharray="5 2"/>
+              <text x="35" y="28" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="800" font-size="14" fill="#c9a84c">RRU</text>
+              <text x="35" y="40" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="#8a7d55">RASHTRIYA</text>
+              <text x="35" y="49" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="6.5" fill="#8a7d55">RAKSHA UNIV.</text>
+              <path d="M35 12 L43 16 L43 25 C43 30 39.5 34 35 35 C30.5 34 27 30 27 25 L27 16 Z" stroke="#c9a84c" stroke-width="1" fill="rgba(201,168,76,0.08)"/>
+            </svg>
+          </div>
+          <div style="width:2px; height:70px; background:linear-gradient(to bottom, transparent, var(--gold), transparent);"></div>
+          <!-- App logo large -->
+          <div style="width:90px; height:90px; border-radius:50%; background:linear-gradient(145deg,#1a1a0a,#3a2a10); border:2px solid var(--gold-bright); display:flex; align-items:center; justify-content:center; box-shadow: 0 0 30px rgba(240,192,64,0.3);">
+            <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+              <circle cx="35" cy="35" r="32" stroke="#f0c040" stroke-width="1.5"/>
+              <path d="M35 8 L52 15 L52 35 C52 46 44 54 35 58 C26 54 18 46 18 35 L18 15 Z" fill="rgba(74,92,42,0.5)" stroke="#c9a84c" stroke-width="1.5"/>
+              <path d="M35 13 L48 19 L48 35 C48 44 42 51 35 54 C28 51 22 44 22 35 L22 19 Z" fill="rgba(26,26,10,0.5)" stroke="#f0c040" stroke-width="0.8"/>
+              <text x="35" y="40" text-anchor="middle" font-family="'Barlow Condensed',sans-serif" font-weight="900" font-size="22" fill="#f0c040">R</text>
+              <polygon points="35,7 36,9.5 38.5,9.5 36.5,11 37.3,13.5 35,12 32.7,13.5 33.5,11 31.5,9.5 34,9.5" fill="#f0c040"/>
+            </svg>
+          </div>
+        </div>
+        <div class="about-team-label">TEAM B8</div>
+        <div class="about-team-name">THE RAKSHAKS</div>
+        <div style="font-family:'Rajdhani',sans-serif; font-size:1rem; color:var(--text-secondary); margin-top:0.5rem; letter-spacing:0.1em;">
+          RRU Security Force & Quick Response Team · Gandhinagar, Gujarat
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3,1fr); gap:1.5rem; margin-bottom:2rem;">
+        <div class="team-member-card">
+          <div class="team-avatar-large">SM</div>
+          <div class="team-member-name">Soumalya Mukherjee</div>
+          <div class="team-member-role">SECURITY OFFICER · B8</div>
+          <div class="sep" style="margin:1rem 0;"></div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); line-height:2;">
+            <div>🎖 Top Performer – April 2025</div>
+            <div>📍 Admin Block Detail</div>
+            <div>⭐ A+ Performance Rating</div>
+          </div>
+        </div>
+        <div class="team-member-card">
+          <div class="team-avatar-large">VS</div>
+          <div class="team-member-name">Vivek Singh</div>
+          <div class="team-member-role">SECURITY OFFICER · B8</div>
+          <div class="sep" style="margin:1rem 0;"></div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); line-height:2;">
+            <div>🎖 Runner-Up – April 2025</div>
+            <div>📍 Main Gate Detail</div>
+            <div>⭐ A Performance Rating</div>
+          </div>
+        </div>
+        <div class="team-member-card">
+          <div class="team-avatar-large">SP</div>
+          <div class="team-member-name">Sunishka Panwar</div>
+          <div class="team-member-role">SECURITY OFFICER · B8</div>
+          <div class="sep" style="margin:1rem 0;"></div>
+          <div style="font-size:0.82rem; color:var(--text-secondary); line-height:2;">
+            <div>🎖 2nd Runner-Up – April 2025</div>
+            <div>📍 Perimeter East Detail</div>
+            <div>⭐ A Performance Rating</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">◈ About THE RAKSHAKS</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:2rem;">
+          <div style="font-size:0.9rem; color:var(--text-secondary); line-height:2;">
+            <p style="margin-bottom:1rem;">THE RAKSHAKS is the elite security and quick response unit of <strong style="color:var(--gold); font-weight:600;">Rashtriya Raksha University (RRU)</strong>, Lavad, Gandhinagar, Gujarat – India's first national defence university established by an Act of Parliament.</p>
+            <p>Team B8 is committed to maintaining the highest standards of campus security, discipline, and rapid incident response, upholding the values of integrity, alertness, and service.</p>
+          </div>
+          <div style="font-size:0.85rem; line-height:2.2; color:var(--text-secondary);">
+            <div>🏛 Institution: Rashtriya Raksha University</div>
+            <div>📍 Location: Lavad, Gandhinagar, Gujarat</div>
+            <div>🛡 Unit: Security Force & QRT</div>
+            <div>👥 Team: B8 – The Rakshaks</div>
+            <div>📅 Established: Academic Year 2024–25</div>
+            <div>🎯 Mission: Protect · Secure · Respond</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /page-main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✔</span>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  const el = document.getElementById('main-clock');
+  if (el) el.textContent = hh + ':' + mm + ':' + ss + ' HRS';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── LOGIN ──
+function doLogin() {
+  const id = document.getElementById('emp-id').value.trim();
+  const pw = document.getElementById('emp-pass').value.trim();
+  if (!id || !pw) { showToast('⚠ Enter Employee ID and Password'); return; }
+  document.getElementById('page-login').classList.remove('active');
+  document.getElementById('page-main').classList.add('active');
+  // Set user info from ID
+  const initials = id.substring(0,2).toUpperCase();
+  document.getElementById('sidebar-avatar').textContent = initials;
+  document.getElementById('sidebar-name').textContent = 'Officer ' + id;
+  buildDirectory();
+}
+
+function doLogout() {
+  document.getElementById('page-main').classList.remove('active');
+  document.getElementById('page-login').classList.add('active');
+  document.getElementById('emp-id').value = '';
+  document.getElementById('emp-pass').value = '';
+}
+
+// Allow Enter key
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('page-login').classList.contains('active')) doLogin();
+});
+
+// ── PANEL SWITCHING ──
+const panelTitles = {
+  dashboard: 'COMMAND DASHBOARD',
+  attendance: 'ATTENDANCE REGISTER',
+  timetable: 'DUTY TIMETABLE',
+  complaint: 'COMPLAINT REPORT',
+  incident: 'INCIDENT REPORT',
+  alerts: 'ALERT SYSTEM',
+  directory: 'MEMBER DIRECTORY',
+  map: 'OPERATIONS MAP',
+  performer: 'TOP PERFORMER',
+  about: 'ABOUT TEAM B8'
+};
+
+function switchPanel(name, navEl) {
+  document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  navEl.classList.add('active');
+  document.getElementById('topbar-title').textContent = panelTitles[name] || name.toUpperCase();
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── SEVERITY BUTTONS ──
+function setSev(btn, level) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.sev-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ── BROADCAST ALERT ──
+function broadcastAlert() {
+  const msg = document.getElementById('alert-msg').value.trim();
+  if (!msg) { showToast('⚠ Enter alert message'); return; }
+  showToast('📡 Alert broadcast sent to all units');
+  document.getElementById('alert-msg').value = '';
+}
+
+// ── MEMBER DIRECTORY ──
+const members = [
+  { name: 'Soumalya Mukherjee', id: 'EMP-0041', rank: 'SECURITY OFFICER', unit: 'Security Force', post: 'Admin Block', status: 'on-duty', rating: 'A+' },
+  { name: 'Vivek Singh',        id: 'EMP-0042', rank: 'SECURITY OFFICER', unit: 'Security Force', post: 'Main Gate',   status: 'on-duty', rating: 'A'  },
+  { name: 'Sunishka Panwar',    id: 'EMP-0043', rank: 'SECURITY OFFICER', unit: 'QRT',            post: 'Perimeter',  status: 'standby', rating: 'A'  },
+  { name: 'Rahul Desai',        id: 'EMP-0044', rank: 'QRT OPERATOR',     unit: 'QRT',            post: 'QRT Vehicle',status: 'on-duty', rating: 'B+' },
+  { name: 'Priya Nair',         id: 'EMP-0045', rank: 'CONTROL ROOM OFC', unit: 'Admin Support',  post: 'Control Room',status:'on-duty', rating: 'A'  },
+  { name: 'Arun Sharma',        id: 'EMP-0046', rank: 'SECURITY OFFICER', unit: 'Security Force', post: 'Gate 2',     status: 'off-duty',rating: 'B'  },
+  { name: 'Kiran Mehta',        id: 'EMP-0047', rank: 'SECURITY OFFICER', unit: 'Security Force', post: 'Hostel A',   status: 'on-duty', rating: 'B+' },
+  { name: 'Deepak Yadav',       id: 'EMP-0048', rank: 'QRT OPERATOR',     unit: 'QRT',            post: 'QRT Alpha',  status: 'standby', rating: 'A-' },
+];
+
+function buildDirectory(filter='') {
+  const grid = document.getElementById('dir-grid');
+  if (!grid) return;
+  const fl = filter.toLowerCase();
+  const filtered = members.filter(m =>
+    m.name.toLowerCase().includes(fl) ||
+    m.id.toLowerCase().includes(fl) ||
+    m.post.toLowerCase().includes(fl)
+  );
+  grid.innerHTML = filtered.map(m => {
+    const initials = m.name.split(' ').map(w=>w[0]).join('').substring(0,2);
+    const sbadge = m.status === 'on-duty'
+      ? '<span class="badge badge-green">ON DUTY</span>'
+      : m.status === 'standby'
+        ? '<span class="badge badge-amber">STANDBY</span>'
+        : '<span class="badge badge-gray">OFF DUTY</span>';
+    return `<div class="member-card">
+      <div class="member-avatar">${initials}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}</div>
+        <div class="member-rank">${m.id} · ${m.rank}</div>
+        <div class="member-meta">
+          Unit: ${m.unit}<br/>
+          Post: ${m.post} &nbsp;|&nbsp; Rating: <span style="color:var(--gold);">${m.rating}</span>
+        </div>
+        <div style="margin-top:8px;">${sbadge}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterDir(val) { buildDirectory(val); }
+
+buildDirectory();
+</script>
+</body>
+</html>
